@@ -18,6 +18,7 @@ import {
   Image,
   X
 } from 'lucide-react';
+import BeltKnotLogo from '../components/BeltKnotLogo';
 
 const BELT_OPTIONS = ['Branca', 'Azul', 'Roxa', 'Marrom', 'Preta'];
 
@@ -203,25 +204,10 @@ export default function Login() {
       <div className="w-full max-w-md z-10">
         {/* Header Branding */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-24 h-24 mb-3 relative [perspective:1000px]">
-            <div className="kimono-360-card">
-              <div className="kimono-360-face kimono-360-front">
-                <img
-                  src="/kimono-realistic.jpg"
-                  alt="Kimono Arte Suave"
-                  className="w-full h-full object-cover select-none"
-                />
-              </div>
-              <div className="kimono-360-face kimono-360-back">
-                <img
-                  src="/kimono-realistic.jpg"
-                  alt="Kimono Arte Suave"
-                  className="w-full h-full object-cover select-none -scale-x-100"
-                />
-              </div>
-            </div>
+          <div className="flex justify-center mb-1">
+            <BeltKnotLogo className="w-52 h-28" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-zinc-100">
+          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-widest text-zinc-100">
             Arte Suave
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 mt-1">

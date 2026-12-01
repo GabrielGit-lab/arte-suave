@@ -60,6 +60,59 @@
   animation: kimonoFloat 4s ease-in-out infinite;
 }
 
+/* Fine-line BJJ Belt Knot draw & traveling shine animations */
+@keyframes beltDrawIn {
+  0% {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes beltSparkTravel {
+  0% {
+    stroke-dasharray: 28 380;
+    stroke-dashoffset: 408;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dasharray: 28 380;
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.belt-line-draw {
+  animation: beltDrawIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.belt-line-shine {
+  opacity: 0.95;
+}
+
+.belt-spark-trace {
+  stroke-dasharray: 28 380;
+  stroke-dashoffset: 408;
+  animation: beltSparkTravel 3.6s ease-in-out infinite;
+}
+
+.belt-spark-trace-delayed {
+  stroke-dasharray: 24 380;
+  stroke-dashoffset: 404;
+  animation: beltSparkTravel 3.6s ease-in-out 1.8s infinite;
+}
+
 @keyframes rotate360Y {
   0% {
     transform: rotateY(0deg);
