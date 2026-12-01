@@ -28,8 +28,14 @@ function authenticateToken(req, res, next) {
 
     req.user = user;
 
-    // Block any mutation operations (POST, PUT, PATCH, DELETE) for demo accounts
-    if (user.is_demo && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase())) {
+    // Allow demo professor to customize team crest/logo and team details, block other mutations
+    const isTeamLogoOrInfoUpdate =
+      user.role === 'professor' &&
+      req.method.toUpperCase() === 'PUT' &&
+      (req.originalUrl === '/api/teams/my-team/logo' || req.originalUrl === '/api/teams/my-team');
+
+    // Block any other mutation operations (POST, PUT, PATCH, DELETE) for demo accounts
+    if (user.is_demo && !isTeamLogoOrInfoUpdate && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase())) {
       return res.status(403).json({
         error: '⚠️ Modo Demonstração: você pode explorar todas as telas da plataforma, mas alterações de dados estão bloqueadas para proteger a academia.',
         isDemoBlocked: true

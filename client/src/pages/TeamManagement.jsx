@@ -61,59 +61,95 @@ export default function TeamManagement({ onNavigate }) {
   const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
   const [saving, setSaving] = useState(false);
 
-  const handleLogoFileSelect = (e) => {
+  // Compress & resize image to fit cleanly in DB and localStorage
+  const compressImageFile = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Erro ao ler arquivo de imagem.'));
+      reader.onload = (event) => {
+        const img = new window.Image();
+        img.onerror = () => resolve(event.target.result); // fallback for SVG or unsupported canvas decode
+        img.onload = () => {
+          const maxSize = 512;
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width > height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+          const compressed = canvas.toDataURL(outputType, 0.88);
+          resolve(compressed);
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleLogoFileSelect = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setStatusMsg({ type: 'error', text: 'Selecione um arquivo de imagem válido (PNG, JPG, WebP).' });
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setStatusMsg({ type: 'error', text: 'A imagem deve ter no máximo 5MB.' });
+    if (file.size > 10 * 1024 * 1024) {
+      setStatusMsg({ type: 'error', text: 'A imagem deve ter no máximo 10MB.' });
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setFormLogo(event.target.result);
-      setStatusMsg({ type: '', text: '' });
-    };
-    reader.readAsDataURL(file);
+    try {
+      const base64Data = await compressImageFile(file);
+      setFormLogo(base64Data);
+      setStatusMsg({ type: 'success', text: 'Brasão carregado! Clique em "Salvar Alterações" para confirmar.' });
+    } catch (err) {
+      setStatusMsg({ type: 'error', text: err.message || 'Erro ao processar a imagem.' });
+    }
   };
 
   const handleBannerLogoSelect = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setStatusMsg({ type: 'error', text: 'Selecione um arquivo de imagem válido.' });
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setStatusMsg({ type: 'error', text: 'A imagem deve ter no máximo 5MB.' });
+    if (file.size > 10 * 1024 * 1024) {
+      setStatusMsg({ type: 'error', text: 'A imagem deve ter no máximo 10MB.' });
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const base64Data = event.target.result;
-      try {
-        setUploadingLogo(true);
-        const res = await api.put('/teams/my-team/logo', { logo: base64Data });
-        setStatusMsg({ type: 'success', text: res.message || 'Foto da equipe atualizada com sucesso!' });
-        setTeamData(prev => prev ? { ...prev, team: { ...prev.team, logo: base64Data } } : prev);
-        setFormLogo(base64Data);
-        if (refreshUser) refreshUser();
-      } catch (err) {
-        setStatusMsg({ type: 'error', text: err.message || 'Erro ao atualizar foto da equipe' });
-      } finally {
-        setUploadingLogo(false);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      setUploadingLogo(true);
+      setStatusMsg({ type: '', text: '' });
+      const base64Data = await compressImageFile(file);
+      const res = await api.put('/teams/my-team/logo', { logo: base64Data });
+      const savedLogo = res?.team?.logo || base64Data;
+      setTeamData(prev => prev ? { ...prev, team: { ...prev.team, logo: savedLogo } } : prev);
+      setFormLogo(savedLogo);
+      setStatusMsg({ type: 'success', text: res.message || 'Brasão da equipe atualizado com sucesso!' });
+      if (refreshUser) await refreshUser();
+    } catch (err) {
+      setStatusMsg({ type: 'error', text: err.message || 'Erro ao atualizar brasão da equipe' });
+    } finally {
+      setUploadingLogo(false);
+    }
   };
 
   useEffect(() => {
     fetchMyTeam();
-  }, [user]);
+  }, [user?.id, user?.team_id]);
 
   const fetchMyTeam = async () => {
     try {
@@ -444,7 +480,7 @@ export default function TeamManagement({ onNavigate }) {
               {logoUrlMode && (
                 <div className="pt-2 border-t border-zinc-800/80">
                   <input
-                    type="url"
+                    type="text"
                     value={formLogo}
                     onChange={(e) => setFormLogo(e.target.value)}
                     placeholder="Ou cole a URL direta da imagem (https://...)"
@@ -1041,7 +1077,7 @@ export default function TeamManagement({ onNavigate }) {
               {logoUrlMode && (
                 <div className="pt-2 border-t border-zinc-800/80">
                   <input
-                    type="url"
+                    type="text"
                     value={formLogo}
                     onChange={(e) => setFormLogo(e.target.value)}
                     placeholder="Ou cole a URL direta da imagem (https://...)"
