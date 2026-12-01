@@ -39,9 +39,15 @@ export default function Navbar({ onMobileMenuToggle, onNavigate }) {
           <button
             type="button"
             onClick={() => onNavigate && onNavigate('dashboard')}
-            className="flex items-center gap-2.5 cursor-pointer focus:outline-none"
+            className="flex items-center gap-2.5 cursor-pointer focus:outline-none group"
           >
-            <span className="text-2xl select-none">🥋</span>
+            <div className="w-9 h-9 rounded-lg overflow-hidden border border-zinc-800 group-hover:border-amber-500/50 bg-[#09090b] shrink-0 kimono-float transition-colors">
+              <img
+                src="/kimono-realistic.jpg"
+                alt="Arte Suave Kimono"
+                className="w-full h-full object-cover select-none"
+              />
+            </div>
             <span className="font-black tracking-tight text-base sm:text-lg text-zinc-100 uppercase">
               Arte Suave
             </span>

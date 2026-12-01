@@ -140,7 +140,11 @@ export default function Sidebar({ activeTab, setActiveTab, mobileOpen, setMobile
           {/* Mobile drawer header */}
           <div className="flex md:hidden items-center justify-between px-3 py-2 border-b border-zinc-800 mb-2">
             <div className="flex items-center gap-2">
-              <span className="text-xl">🥋</span>
+              <img
+                src="/kimono-realistic.jpg"
+                alt="Arte Suave"
+                className="w-7 h-7 rounded-md object-cover border border-zinc-800 kimono-float"
+              />
               <span className="font-bold text-zinc-100 text-sm uppercase tracking-wider">Arte Suave</span>
             </div>
             <button

@@ -203,8 +203,23 @@ export default function Login() {
       <div className="w-full max-w-md z-10">
         {/* Header Branding */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 mb-3 rounded-2xl bg-zinc-900 border border-zinc-800">
-            <span className="text-3xl select-none">🥋</span>
+          <div className="inline-flex items-center justify-center w-24 h-24 mb-3 relative [perspective:1000px]">
+            <div className="kimono-360-card">
+              <div className="kimono-360-face kimono-360-front">
+                <img
+                  src="/kimono-realistic.jpg"
+                  alt="Kimono Arte Suave"
+                  className="w-full h-full object-cover select-none"
+                />
+              </div>
+              <div className="kimono-360-face kimono-360-back">
+                <img
+                  src="/kimono-realistic.jpg"
+                  alt="Kimono Arte Suave"
+                  className="w-full h-full object-cover select-none -scale-x-100"
+                />
+              </div>
+            </div>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-zinc-100">
             Arte Suave
