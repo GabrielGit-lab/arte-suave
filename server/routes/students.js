@@ -3,9 +3,14 @@ const router = express.Router();
 const { db } = require('../db');
 const { authenticateToken, requireProfessor } = require('../middleware/auth');
 
-// GET /api/students - List all students (Professors can see all, students can see basic list or teammates)
+// GET /api/students - List students strictly scoped to the user's team (multi-tenant isolation)
 router.get('/', authenticateToken, (req, res) => {
   const { search, belt } = req.query;
+  const teamId = req.user.team_id;
+
+  if (!teamId) {
+    return res.json([]);
+  }
 
   let query = `
     SELECT 
@@ -18,9 +23,9 @@ router.get('/', authenticateToken, (req, res) => {
       (SELECT MAX(g.awarded_date) FROM graduations g WHERE g.student_id = u.id) as last_graduation_date
     FROM users u
     LEFT JOIN teams t ON u.team_id = t.id
-    WHERE u.role = 'student'
+    WHERE u.role = 'student' AND u.team_id = ?
   `;
-  const params = [];
+  const params = [teamId];
 
   if (search) {
     query += ` AND (u.name LIKE ? OR u.email LIKE ?)`;
@@ -76,6 +81,11 @@ router.get('/:id', authenticateToken, (req, res) => {
 
   if (!student) {
     return res.status(404).json({ error: 'Aluno não encontrado' });
+  }
+
+  // Multi-tenant isolation: professors can only view students from their own team
+  if (req.user.id !== studentId && student.team_id !== req.user.team_id) {
+    return res.status(403).json({ error: 'Acesso negado: este atleta pertence a outra equipe' });
   }
 
   // Physical history
@@ -151,6 +161,11 @@ router.put('/:id', authenticateToken, (req, res) => {
     return res.status(404).json({ error: 'Usuário não encontrado' });
   }
 
+  // Multi-tenant isolation: professors can only edit students from their own team
+  if (req.user.id !== studentId && current.team_id !== req.user.team_id) {
+    return res.status(403).json({ error: 'Acesso negado: este atleta pertence a outra equipe' });
+  }
+
   const newBelt = (isProf && belt !== undefined) ? belt : current.belt;
   const newDegrees = (isProf && degrees !== undefined) ? parseInt(degrees, 10) : current.degrees;
 
@@ -183,10 +198,13 @@ router.put('/:id', authenticateToken, (req, res) => {
   res.json(updated);
 });
 
-// DELETE /api/students/:id - Delete student (Professor only)
+// DELETE /api/students/:id - Delete student (Professor only, strictly own team)
 router.delete('/:id', authenticateToken, requireProfessor, (req, res) => {
   const studentId = parseInt(req.params.id, 10);
-  db.prepare("DELETE FROM users WHERE id = ? AND role = 'student'").run(studentId);
+  const result = db.prepare("DELETE FROM users WHERE id = ? AND role = 'student' AND team_id = ?").run(studentId, req.user.team_id);
+  if (result.changes === 0) {
+    return res.status(404).json({ error: 'Aluno não encontrado na sua equipe' });
+  }
   res.json({ success: true, message: 'Aluno removido com sucesso' });
 });
 

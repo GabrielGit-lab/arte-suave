@@ -100,6 +100,7 @@ export default function Students() {
         weight: newWeight ? parseFloat(newWeight) : null,
         height: newHeight ? parseFloat(newHeight) : null,
         emergency_contact: newEmergency,
+        team_code: user?.team_code || '',
       });
 
       setIsAddOpen(false);

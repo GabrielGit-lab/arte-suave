@@ -43,12 +43,19 @@ function calculateBMI(weightKg, heightCm) {
   return { bmi, status };
 }
 
-// GET /api/physical/student/:id - Physical records for a student
+// GET /api/physical/student/:id - Physical records for a student (strictly own team or self)
 router.get('/student/:id', authenticateToken, (req, res) => {
   const studentId = parseInt(req.params.id, 10);
 
   if (req.user.role !== 'professor' && req.user.id !== studentId) {
     return res.status(403).json({ error: 'Permissão negada' });
+  }
+
+  if (req.user.id !== studentId) {
+    const target = db.prepare('SELECT team_id FROM users WHERE id = ?').get(studentId);
+    if (!target || target.team_id !== req.user.team_id) {
+      return res.status(403).json({ error: 'Acesso negado: atleta pertence a outra equipe' });
+    }
   }
 
   const records = db.prepare(`
@@ -76,6 +83,13 @@ router.post('/', authenticateToken, (req, res) => {
   const { student_id, weight, height, wingspan, body_fat, notes, recorded_at } = req.body;
 
   const targetStudentId = req.user.role === 'professor' ? (student_id || req.user.id) : req.user.id;
+
+  if (req.user.id !== Number(targetStudentId)) {
+    const target = db.prepare('SELECT team_id FROM users WHERE id = ?').get(targetStudentId);
+    if (!target || target.team_id !== req.user.team_id) {
+      return res.status(403).json({ error: 'Acesso negado: atleta pertence a outra equipe' });
+    }
+  }
 
   if (!weight) {
     return res.status(400).json({ error: 'O peso é obrigatório' });
@@ -116,6 +130,13 @@ router.delete('/:id', authenticateToken, (req, res) => {
 
   if (req.user.role !== 'professor' && req.user.id !== record.student_id) {
     return res.status(403).json({ error: 'Permissão negada' });
+  }
+
+  if (req.user.id !== record.student_id) {
+    const target = db.prepare('SELECT team_id FROM users WHERE id = ?').get(record.student_id);
+    if (!target || target.team_id !== req.user.team_id) {
+      return res.status(403).json({ error: 'Acesso negado: registro pertence a outra equipe' });
+    }
   }
 
   db.prepare('DELETE FROM physical_records WHERE id = ?').run(recordId);

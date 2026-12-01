@@ -6,17 +6,22 @@ const { authenticateToken, requireProfessor } = require('../middleware/auth');
 // Belts order
 const BELT_ORDER = ['Branca', 'Azul', 'Roxa', 'Marrom', 'Preta', 'Coral', 'Vermelha'];
 
-// GET /api/graduations/overview - Overview of all students, belts, degrees, and eligibility
+// GET /api/graduations/overview - Overview of team's students, belts, degrees, and eligibility
 router.get('/overview', authenticateToken, (req, res) => {
+  const teamId = req.user.team_id;
+  if (!teamId) {
+    return res.json([]);
+  }
+
   const students = db.prepare(`
     SELECT 
       u.id, u.name, u.email, u.belt, u.degrees, u.avatar, u.academy_join_date,
       (SELECT COUNT(*) FROM attendances a WHERE a.student_id = u.id AND a.status = 'present') as total_attendances,
       (SELECT MAX(awarded_date) FROM graduations g WHERE g.student_id = u.id) as last_promotion_date
     FROM users u
-    WHERE u.role = 'student'
+    WHERE u.role = 'student' AND u.team_id = ?
     ORDER BY u.belt DESC, u.degrees DESC, u.name ASC
-  `).all();
+  `).all(teamId);
 
   const enriched = students.map(s => {
     let requiredPerDegree = 30; // default white belt
@@ -52,9 +57,15 @@ router.get('/overview', authenticateToken, (req, res) => {
   res.json(enriched);
 });
 
-// GET /api/graduations/student/:id - Student's graduation timeline
+// GET /api/graduations/student/:id - Student's graduation timeline (own team or self)
 router.get('/student/:id', authenticateToken, (req, res) => {
   const studentId = parseInt(req.params.id, 10);
+  if (req.user.id !== studentId) {
+    const target = db.prepare('SELECT team_id FROM users WHERE id = ?').get(studentId);
+    if (!target || target.team_id !== req.user.team_id) {
+      return res.status(403).json({ error: 'Acesso negado: atleta pertence a outra equipe' });
+    }
+  }
   const graduations = db.prepare(`
     SELECT g.*, prof.name as awarded_by_name
     FROM graduations g
@@ -66,7 +77,7 @@ router.get('/student/:id', authenticateToken, (req, res) => {
   res.json(graduations);
 });
 
-// POST /api/graduations/promote - Professor awards a degree or new belt
+// POST /api/graduations/promote - Professor awards a degree or new belt (strictly own team)
 router.post('/promote', authenticateToken, requireProfessor, (req, res) => {
   const { student_id, belt, degrees, notes, awarded_date } = req.body;
 
@@ -74,9 +85,13 @@ router.post('/promote', authenticateToken, requireProfessor, (req, res) => {
     return res.status(400).json({ error: 'student_id, belt e degrees são obrigatórios' });
   }
 
-  const student = db.prepare('SELECT id, name, belt, degrees FROM users WHERE id = ?').get(student_id);
+  const student = db.prepare('SELECT id, name, belt, degrees, team_id FROM users WHERE id = ?').get(student_id);
   if (!student) {
     return res.status(404).json({ error: 'Aluno não encontrado' });
+  }
+
+  if (student.team_id !== req.user.team_id) {
+    return res.status(403).json({ error: 'Acesso negado: você só pode graduar alunos da sua própria equipe' });
   }
 
   const dateToUse = awarded_date || new Date().toISOString().split('T')[0];

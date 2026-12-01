@@ -3,15 +3,16 @@ const router = express.Router();
 const { db } = require('../db');
 const { authenticateToken } = require('../middleware/auth');
 
-// GET /api/reports/dashboard - Statistics and reports
+// GET /api/reports/dashboard - Statistics and reports strictly scoped to user's team
 router.get('/dashboard', authenticateToken, (req, res) => {
   const isProfessor = req.user.role === 'professor';
+  const teamId = req.user.team_id;
 
-  // 1. Belt distribution
-  const beltDistribution = db.prepare(`
+  // 1. Belt distribution (own team only)
+  const beltDistribution = teamId ? db.prepare(`
     SELECT belt, COUNT(*) as count
     FROM users
-    WHERE role = 'student'
+    WHERE role = 'student' AND team_id = ?
     GROUP BY belt
     ORDER BY 
       CASE belt
@@ -22,44 +23,50 @@ router.get('/dashboard', authenticateToken, (req, res) => {
         WHEN 'Preta' THEN 5
         ELSE 6
       END
-  `).all();
+  `).all(teamId) : [];
 
-  // 2. Attendance ranking / top students
-  const topAttendees = db.prepare(`
+  // 2. Attendance ranking / top students (own team only)
+  const topAttendees = teamId ? db.prepare(`
     SELECT 
       u.id, u.name, u.belt, u.degrees, u.avatar,
       COUNT(a.id) as attendances_count
     FROM users u
     JOIN attendances a ON a.student_id = u.id AND a.status = 'present'
-    WHERE u.role = 'student'
+    WHERE u.role = 'student' AND u.team_id = ?
     GROUP BY u.id
     ORDER BY attendances_count DESC
     LIMIT 5
-  `).all();
+  `).all(teamId) : [];
 
-  // 3. Total active students, total classes, total attendances
-  const totalStudents = db.prepare("SELECT COUNT(*) as count FROM users WHERE role = 'student'").get().count;
-  const totalClasses = db.prepare("SELECT COUNT(*) as count FROM classes").get().count;
-  const totalAttendances = db.prepare("SELECT COUNT(*) as count FROM attendances WHERE status = 'present'").get().count;
+  // 3. Total active students, total classes, total attendances (own team only)
+  const totalStudents = teamId ? db.prepare("SELECT COUNT(*) as count FROM users WHERE role = 'student' AND team_id = ?").get(teamId).count : 0;
+  const totalClasses = teamId ? db.prepare("SELECT COUNT(*) as count FROM classes WHERE team_id = ?").get(teamId).count : 0;
+  const totalAttendances = teamId ? db.prepare(`
+    SELECT COUNT(*) as count
+    FROM attendances a
+    JOIN users u ON a.student_id = u.id
+    WHERE a.status = 'present' AND u.team_id = ?
+  `).get(teamId).count : 0;
   const totalTutorials = db.prepare("SELECT COUNT(*) as count FROM tutorials").get().count;
 
-  // 4. Attendance history by class date (recent trend)
-  const recentAttendanceTrend = db.prepare(`
+  // 4. Attendance history by class date (recent trend, own team only)
+  const recentAttendanceTrend = teamId ? db.prepare(`
     SELECT c.date, c.title, COUNT(a.id) as present_count
     FROM classes c
     LEFT JOIN attendances a ON a.class_id = c.id AND a.status = 'present'
+    WHERE c.team_id = ?
     GROUP BY c.id
     ORDER BY c.date DESC
     LIMIT 10
-  `).all().reverse();
+  `).all(teamId).reverse() : [];
 
-  // 5. Eligible students for graduation
-  const allStudents = db.prepare(`
+  // 5. Eligible students for graduation (own team only)
+  const allStudents = teamId ? db.prepare(`
     SELECT u.id, u.name, u.belt, u.degrees,
       (SELECT COUNT(*) FROM attendances a WHERE a.student_id = u.id AND a.status = 'present') as total_attendances
     FROM users u
-    WHERE u.role = 'student'
-  `).all();
+    WHERE u.role = 'student' AND u.team_id = ?
+  `).all(teamId) : [];
 
   const eligibleForGraduation = allStudents.filter(s => {
     let required = 30;

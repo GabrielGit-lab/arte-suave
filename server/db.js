@@ -244,6 +244,27 @@ function migrateTeams() {
     if (!columns.includes('team_role')) {
       db.exec("ALTER TABLE users ADD COLUMN team_role TEXT DEFAULT 'student';");
     }
+
+    // Add team_id to classes for strict multi-tenant isolation
+    const classCols = db.prepare("PRAGMA table_info(classes)").all().map(c => c.name);
+    if (!classCols.includes('team_id')) {
+      db.exec("ALTER TABLE classes ADD COLUMN team_id INTEGER REFERENCES teams(id);");
+    }
+
+    db.exec(`
+      CREATE INDEX IF NOT EXISTS idx_users_team ON users(team_id);
+      CREATE INDEX IF NOT EXISTS idx_classes_team ON classes(team_id);
+    `);
+
+    // Backfill existing classes without team_id using instructor's team_id (fallback to team 1)
+    db.exec(`
+      UPDATE classes
+      SET team_id = COALESCE(
+        (SELECT u.team_id FROM users u WHERE u.id = classes.instructor_id),
+        (SELECT id FROM teams ORDER BY id ASC LIMIT 1)
+      )
+      WHERE team_id IS NULL;
+    `);
   } catch (e) {
     console.error('Erro ao verificar colunas de equipe:', e.message);
   }
