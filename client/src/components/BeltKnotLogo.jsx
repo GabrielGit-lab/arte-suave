@@ -1,128 +1,168 @@
 import React from 'react';
 
-export default function BeltKnotLogo({ className = 'w-56 h-32' }) {
+export default function BeltKnotLogo({ className = 'w-64 h-36' }) {
   return (
     <div className={`relative inline-flex items-center justify-center select-none ${className}`}>
       <svg
-        viewBox="0 0 320 180"
+        viewBox="0 0 320 160"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full overflow-visible"
-        aria-label="Nó de Faixa de Jiu-Jitsu Arte Suave"
+        aria-label="Faixa de Jiu-Jitsu Arte Suave"
       >
         <defs>
-          {/* Base metallic warm-gold / white gradient for the crisp strokes */}
-          <linearGradient id="beltBaseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#d4d4d8" stopOpacity="0.45" />
-            <stop offset="28%" stopColor="#f59e0b" stopOpacity="0.95" />
-            <stop offset="50%" stopColor="#fef3c7" stopOpacity="1" />
-            <stop offset="72%" stopColor="#f59e0b" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#d4d4d8" stopOpacity="0.45" />
-          </linearGradient>
-
-          {/* Animated sweeping shine gradient across the belt lines */}
-          <linearGradient id="beltShineGrad" x1="-60%" y1="0%" x2="40%" y2="100%">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0" />
-            <stop offset="38%" stopColor="#fbbf24" stopOpacity="0.35" />
+          {/* Animated sweeping shine gradient for the belt lines */}
+          <linearGradient id="beltGoldShine" x1="-80%" y1="0%" x2="20%" y2="100%">
+            <stop offset="0%" stopColor="#c8a86b" stopOpacity="0" />
+            <stop offset="40%" stopColor="#eab308" stopOpacity="0.4" />
             <stop offset="50%" stopColor="#ffffff" stopOpacity="1" />
-            <stop offset="62%" stopColor="#fde68a" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+            <stop offset="60%" stopColor="#fde68a" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#c8a86b" stopOpacity="0" />
             <animate
               attributeName="x1"
-              values="-100%;140%"
-              dur="3.4s"
+              values="-100%;160%"
+              dur="3.6s"
               repeatCount="indefinite"
             />
             <animate
               attributeName="x2"
-              values="0%;240%"
-              dur="3.4s"
+              values="0%;260%"
+              dur="3.6s"
               repeatCount="indefinite"
             />
           </linearGradient>
 
-          {/* Subtle golden glow filter for the shine layer */}
-          <filter id="beltGlowFilter" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="2.6" result="blur" />
+          {/* Soft glow filter for the traveling shine */}
+          <filter id="beltSoftGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="2.4" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
-
-          {/* Reusable geometry of the BJJ belt knot */}
-          <g id="bjjBeltPaths" strokeLinecap="round" strokeLinejoin="round">
-            {/* Left waist strap */}
-            <path d="M 18 68 C 58 68, 92 66, 126 63" />
-            <path d="M 28 84 C 66 84, 98 83, 128 82" />
-            {/* Left strap subtle stitch line */}
-            <path d="M 38 76 C 72 76, 98 75, 124 73" strokeOpacity="0.45" strokeDasharray="3 5" />
-
-            {/* Right waist strap */}
-            <path d="M 302 68 C 262 68, 228 66, 194 63" />
-            <path d="M 292 84 C 254 84, 222 83, 192 82" />
-            {/* Right strap subtle stitch line */}
-            <path d="M 282 76 C 248 76, 222 75, 196 73" strokeOpacity="0.45" strokeDasharray="3 5" />
-
-            {/* Central BJJ Knot — Outer contour */}
-            <path d="M 126 60 C 136 48, 184 48, 194 60 C 202 70, 200 84, 190 92 C 176 102, 144 102, 130 92 C 120 84, 118 70, 126 60 Z" />
-            {/* Knot diagonal overlap folds (classic Judo/BJJ knot fold) */}
-            <path d="M 130 62 C 148 70, 168 78, 188 90" />
-            <path d="M 190 62 C 174 69, 158 75, 148 80" />
-            <path d="M 136 56 C 152 62, 172 68, 192 78" strokeOpacity="0.65" />
-
-            {/* Left hanging tail */}
-            <path d="M 140 94 C 132 114, 116 138, 92 158 L 114 166 C 134 146, 148 122, 156 98" />
-            {/* Left tail center fold/stitch */}
-            <path d="M 148 96 C 138 118, 124 140, 104 160" strokeOpacity="0.5" strokeDasharray="3 5" />
-
-            {/* Right hanging tail */}
-            <path d="M 180 94 C 188 114, 204 138, 228 158 L 206 166 C 186 146, 172 122, 164 98" />
-            {/* Right tail center fold/stitch */}
-            <path d="M 172 96 C 182 118, 196 140, 216 160" strokeOpacity="0.5" strokeDasharray="3 5" />
-
-            {/* Degree bar (Ponteira) detail on right tail */}
-            <path d="M 194 138 L 213 130" strokeOpacity="0.85" />
-            <path d="M 203 154 L 222 146" strokeOpacity="0.85" />
-            {/* Subtle stripes on the bar */}
-            <path d="M 197 143 L 216 135" strokeOpacity="0.55" />
-            <path d="M 200 148 L 219 140" strokeOpacity="0.55" />
-          </g>
         </defs>
 
-        {/* Layer 1: Base fine-line drawing with smooth intro draw-in */}
-        <use
-          href="#bjjBeltPaths"
-          stroke="url(#beltBaseGrad)"
-          strokeWidth="1.9"
-          className="belt-line-draw"
-        />
+        {/* === LAYER 1: EXACT BELT GEOMETRY (with clean #09090b fills for 3D overlap) === */}
+        <g strokeLinecap="round" strokeLinejoin="round" className="belt-line-draw">
+          {/* 1. Back top oval waist band (with signature tiny top center gap) */}
+          <path
+            d="M 154 22 C 102 22, 64 32, 64 45"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
+          <path
+            d="M 166 22 C 218 22, 256 32, 256 45"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
 
-        {/* Layer 2: Continuous sweeping shine glow over the exact same lines */}
-        <use
-          href="#bjjBeltPaths"
-          stroke="url(#beltShineGrad)"
-          strokeWidth="2.4"
-          filter="url(#beltGlowFilter)"
-          className="belt-line-shine"
-        />
+          {/* 2. Left waist side & lower front curve (gold) */}
+          <path
+            d="M 64 45 L 64 68 C 64 78, 80 85, 106 90"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
+          {/* Left waist upper front curve */}
+          <path
+            d="M 64 45 C 64 56, 94 64, 134 67"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
 
-        {/* Layer 3: Traveling spark trace along the knot & tails */}
-        <path
-          d="M 18 68 C 58 68, 92 66, 126 63 C 136 48, 184 48, 194 60 C 202 70, 200 84, 190 92 C 176 102, 144 102, 130 92 C 132 114, 116 138, 92 158"
-          stroke="#ffffff"
-          strokeWidth="2"
+          {/* 3. Right waist side & lower front curve (crisp white highlight like reference) */}
+          <path
+            d="M 256 45 C 256 56, 226 64, 184 67"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
+          <path
+            d="M 256 45 L 256 68 C 256 78, 240 85, 214 90"
+            stroke="#f4f4f5"
+            strokeWidth="3"
+          />
+
+          {/* 4. Right hanging tail (emerging from knot down-right, gold) */}
+          <path
+            d="M 183 72 L 254 116 L 241 138 L 176 97 Z"
+            fill="#09090b"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
+
+          {/* Degree stripes on right tail (white & gold bars) */}
+          <path d="M 210 89 L 197 111" stroke="#f4f4f5" strokeWidth="3" />
+          <path d="M 217 93 L 204 115" stroke="#c8a86b" strokeWidth="2.6" />
+          <path d="M 231 102 L 218 124" stroke="#c8a86b" strokeWidth="2.6" />
+          <path d="M 238 106 L 225 128" stroke="#f4f4f5" strokeWidth="3" />
+
+          {/* 5. Left inner knot fold (underneath left tail & white wrap) */}
+          <path
+            d="M 134 67 C 142 56, 152 52, 160 55 L 172 64 L 166 104 C 156 111, 144 108, 134 98 Z"
+            fill="#09090b"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
+
+          {/* 6. Left hanging tail (angled straight down-left, overlapping waist band) */}
+          <path
+            d="M 148 67 L 66 116 L 79 138 L 162 88 Z"
+            fill="#09090b"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
+
+          {/* 7. Diagonal inner fold line across center knot */}
+          <path
+            d="M 140 64 L 165 82"
+            stroke="#c8a86b"
+            strokeWidth="3"
+          />
+
+          {/* 8. Right outer knot wrap (crisp white vertical curved wrap in front) */}
+          <path
+            d="M 161 54 C 175 56, 185 65, 185 78 L 185 93 C 185 103, 175 110, 160 111 C 166 101, 167 66, 161 54 Z"
+            fill="#09090b"
+            stroke="#f4f4f5"
+            strokeWidth="3.2"
+          />
+        </g>
+
+        {/* === LAYER 2: CONTINUOUS SWEEPING SHINE OVER ALL BELT LINES === */}
+        <g
+          stroke="url(#beltGoldShine)"
+          strokeWidth="3.4"
           strokeLinecap="round"
-          filter="url(#beltGlowFilter)"
+          strokeLinejoin="round"
+          filter="url(#beltSoftGlow)"
+          className="pointer-events-none"
+        >
+          <path d="M 154 22 C 102 22, 64 32, 64 45 C 64 56, 94 64, 134 67" />
+          <path d="M 166 22 C 218 22, 256 32, 256 45 C 256 56, 226 64, 184 67" />
+          <path d="M 64 45 L 64 68 C 64 78, 80 85, 106 90" />
+          <path d="M 256 45 L 256 68 C 256 78, 240 85, 214 90" />
+          <path d="M 148 67 L 66 116 L 79 138 L 162 88" />
+          <path d="M 183 72 L 254 116 L 241 138 L 176 97" />
+          <path d="M 161 54 C 175 56, 185 65, 185 78 L 185 93 C 185 103, 175 110, 160 111 C 166 101, 167 66, 161 54 Z" />
+          <path d="M 210 89 L 197 111" />
+          <path d="M 238 106 L 225 128" />
+        </g>
+
+        {/* === LAYER 3: SUBTLE TRAVELING LIGHT SPARK ALONG THE CONTOUR === */}
+        <path
+          d="M 154 22 C 102 22, 64 32, 64 45 C 64 56, 94 64, 134 67 L 66 116 L 79 138 L 162 88"
+          stroke="#ffffff"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          filter="url(#beltSoftGlow)"
           className="belt-spark-trace"
           opacity="0.9"
         />
         <path
-          d="M 302 68 C 262 68, 228 66, 194 63 C 174 69, 158 75, 148 80 C 164 98, 186 146, 206 166 L 228 158"
+          d="M 166 22 C 218 22, 256 32, 256 45 C 256 56, 226 64, 184 67 L 254 116 L 241 138 L 176 97"
           stroke="#fde68a"
-          strokeWidth="1.8"
+          strokeWidth="2.2"
           strokeLinecap="round"
-          filter="url(#beltGlowFilter)"
+          filter="url(#beltSoftGlow)"
           className="belt-spark-trace-delayed"
           opacity="0.85"
         />
