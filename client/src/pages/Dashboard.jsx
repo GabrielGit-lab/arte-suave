@@ -80,39 +80,34 @@ export default function Dashboard({ onNavigate }) {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-black via-zinc-950 to-neutral-900 border border-amber-500/30 p-4 sm:p-8 shadow-2xl">
-        <div className="absolute top-0 right-0 w-80 h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-amber-500/10 via-red-950/20 to-transparent pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
-        
-        <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 sm:gap-6 relative z-10 text-center sm:text-left">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3.5 sm:gap-4">
-            {/* Interactive Profile Photo - Click opens full Profile & Curiosities */}
+      <div className="rounded-2xl bg-zinc-950 border border-zinc-800/90 p-5 sm:p-7">
+        <div className="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-5 text-center lg:text-left">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+            {/* Interactive Profile Photo */}
             <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setIsProfileModalOpen(true)}
-                title="Clique para abrir seu perfil completo & curiosidades"
-                className="relative rounded-full focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer block group touch-manipulation"
+                title="Clique para abrir seu perfil completo"
+                className="relative rounded-full focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer block group touch-manipulation"
               >
                 {user?.avatar ? (
                   <img
                     src={user.avatar}
                     alt={user.name}
-                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-amber-500/50 group-hover:ring-amber-400 group-hover:scale-105 shadow-xl transition-all duration-200"
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-2 ring-zinc-700 group-hover:ring-amber-500/70 transition"
                   />
                 ) : (
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-900 ring-4 ring-amber-500/40 group-hover:ring-amber-400 group-hover:scale-105 flex items-center justify-center text-zinc-300 font-black text-2xl sm:text-3xl shadow-xl transition-all duration-200">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-900 ring-2 ring-zinc-700 group-hover:ring-amber-500/70 flex items-center justify-center text-zinc-300 font-black text-2xl sm:text-3xl transition">
                     {user?.name ? user.name[0].toUpperCase() : 'U'}
                   </div>
                 )}
-                {/* Visual affordance on hover/tap */}
                 <div className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white">
                   <Crosshair className="w-4 h-4 text-amber-400" />
-                  <span className="text-[9px] font-bold mt-0.5 text-amber-200">Ver Perfil</span>
+                  <span className="text-[9px] font-bold mt-0.5">Ver Perfil</span>
                 </div>
               </button>
 
-              {/* Dedicated photo change camera badge */}
               <button
                 type="button"
                 onClick={(e) => {
@@ -120,124 +115,86 @@ export default function Dashboard({ onNavigate }) {
                   setIsAvatarModalOpen(true);
                 }}
                 title="Alterar ou remover foto de perfil"
-                className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-black/90 text-amber-400 hover:text-white hover:bg-amber-600 border border-amber-500/60 shadow-lg cursor-pointer transition touch-manipulation z-10"
+                className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-zinc-900 text-zinc-300 hover:text-black hover:bg-amber-500 border border-zinc-700 cursor-pointer transition touch-manipulation z-10"
               >
                 <Camera className="w-3.5 h-3.5" />
               </button>
             </div>
 
             <div>
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
-                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-red-950/80 text-red-400 border border-red-700/50">
+              <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-800">
                   {isProfessor ? 'Professor Responsável' : 'Área do Aluno'}
                 </span>
-
-                {user?.team_name ? (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate && onNavigate('team')}
-                    title="Clique para abrir a gestão da equipe"
-                    className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 transition cursor-pointer group"
-                  >
-                    <div className="w-3.5 h-3.5 rounded-full overflow-hidden shrink-0 bg-black flex items-center justify-center">
-                      {user.team_logo ? (
-                        <img src={user.team_logo} alt={user.team_name} className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-[8px]">🥋</span>
-                      )}
-                    </div>
-                    <span className="group-hover:underline">{user.team_name}</span>
-                    {user.team_code && (
-                      <span className="text-[9px] font-mono px-1 rounded bg-black text-amber-400 border border-amber-500/30">
-                        {user.team_code}
-                      </span>
-                    )}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate && onNavigate('team')}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-red-950/60 hover:bg-red-900/60 border border-red-700/60 text-red-300 transition cursor-pointer"
-                  >
-                    <Building2 className="w-3 h-3 text-amber-400" />
-                    <span>Vincular Equipe</span>
-                  </button>
-                )}
               </div>
-              <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                 Oss, {user?.name}!
               </h2>
               <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-xl">
                 {isProfessor 
-                  ? 'Monitore a frequência dos alunos, controle chamadas do dia e acompanhe a evolução de graduação de cada faixa.'
-                  : 'Acompanhe seu ritmo de treinos, evolução física de peso e aprimore seu jogo com a biblioteca de posições.'}
+                  ? 'Monitore a frequência dos alunos, controle chamadas do dia e acompanhe a evolução de graduação.'
+                  : 'Acompanhe seu ritmo de treinos, evolução física e biblioteca de posições.'}
               </p>
-              <div className="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 mt-2.5 flex-wrap">
+              <div className="flex items-center justify-center sm:justify-start gap-3 mt-3 flex-wrap">
                 <button
                   type="button"
                   onClick={() => setIsAvatarModalOpen(true)}
-                  className="text-[11px] text-amber-400 hover:text-amber-300 flex items-center gap-1 font-semibold cursor-pointer"
+                  className="text-xs text-zinc-400 hover:text-amber-400 flex items-center gap-1.5 font-medium cursor-pointer transition"
                 >
                   <Camera className="w-3.5 h-3.5" />
-                  {user?.avatar ? 'Alterar foto de perfil' : 'Adicionar foto de perfil'}
+                  {user?.avatar ? 'Alterar foto' : 'Adicionar foto'}
                 </button>
-                <span className="text-zinc-600 hidden xs:inline">•</span>
+                <span className="text-zinc-700">•</span>
                 <button
                   type="button"
                   onClick={() => setIsProfileModalOpen(true)}
-                  className="text-[11px] text-red-400 hover:text-red-300 flex items-center gap-1 font-semibold cursor-pointer"
+                  className="text-xs text-zinc-400 hover:text-amber-400 flex items-center gap-1.5 font-medium cursor-pointer transition"
                 >
-                  <Crosshair className="w-3.5 h-3.5 text-amber-400" />
-                  Dossiê Marcial Completo
+                  <Crosshair className="w-3.5 h-3.5" />
+                  Ver perfil completo
                 </button>
               </div>
             </div>
           </div>
 
           {/* Right Cards: Team Crest Card & Belt Badge */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto shrink-0">
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto shrink-0">
             {/* Team Crest / Brasão Card */}
             <div 
               onClick={() => onNavigate && onNavigate('team')}
-              className="bg-black/90 hover:bg-zinc-950 p-3.5 rounded-xl border border-amber-500/40 hover:border-amber-400 flex flex-col items-center w-full sm:w-44 shrink-0 shadow-lg cursor-pointer transition group"
-              title="Clique para ir à aba de gestão da equipe"
+              className="bg-zinc-900/60 hover:bg-zinc-900 p-3.5 rounded-xl border border-zinc-800 hover:border-zinc-700 flex flex-col items-center w-full sm:w-44 shrink-0 cursor-pointer transition group"
+              title="Clique para ir à aba da equipe"
             >
-              <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-amber-400" />
-                <span>Minha Equipe / CT</span>
+              <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold mb-1.5">
+                Minha Equipe
               </span>
 
-              <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-amber-500/60 overflow-hidden flex items-center justify-center my-0.5 shadow-inner group-hover:scale-105 transition">
+              <div className="w-12 h-12 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center my-0.5">
                 {user?.team_logo ? (
                   <img src={user.team_logo} alt={user.team_name || 'Equipe'} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-2xl filter drop-shadow">🥋</span>
+                  <span className="text-2xl">🥋</span>
                 )}
               </div>
 
-              <span className="text-xs font-black text-white group-hover:text-amber-300 transition text-center truncate max-w-[150px] mt-1">
-                {user?.team_name || 'Arte Suave BJJ'}
+              <span className="text-xs font-bold text-zinc-100 group-hover:text-amber-400 transition text-center truncate max-w-[150px] mt-1">
+                {user?.team_name || 'Vincular Equipe'}
               </span>
 
-              <div className="flex items-center gap-1 mt-0.5">
-                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-red-950 text-red-300 border border-red-800/50">
-                  {user?.team_role === 'leader' ? 'Mestre / Líder' : user?.team_role === 'instructor' ? 'Instrutor' : 'Aluno Oficial'}
+              {user?.team_code && (
+                <span className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                  {user.team_code}
                 </span>
-                {user?.team_code && (
-                  <span className="text-[9px] font-mono font-bold text-amber-400">
-                    {user.team_code}
-                  </span>
-                )}
-              </div>
+              )}
             </div>
 
             {/* Belt Badge Card */}
-            <div className="bg-black/90 p-3.5 rounded-xl border border-amber-500/30 flex flex-col items-center w-full sm:w-44 shrink-0 shadow-lg justify-between">
-              <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold mb-1.5">
+            <div className="bg-zinc-900/60 p-3.5 rounded-xl border border-zinc-800 flex flex-col items-center w-full sm:w-44 shrink-0 justify-between">
+              <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold mb-1.5">
                 Graduação Atual
               </span>
               <BeltBadge belt={user?.belt} degrees={user?.degrees} size="md" showLabel={true} />
-              <span className="text-[11px] text-amber-400/90 font-medium mt-1">
+              <span className="text-[11px] text-zinc-300 font-medium mt-1.5">
                 {user?.belt} • {user?.degrees}º Grau
               </span>
             </div>

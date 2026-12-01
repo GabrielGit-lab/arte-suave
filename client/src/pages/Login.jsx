@@ -18,7 +18,6 @@ import {
   Image,
   X
 } from 'lucide-react';
-import CyberOrientalBackground from '../components/CyberOrientalBackground';
 
 const BELT_OPTIONS = ['Branca', 'Azul', 'Roxa', 'Marrom', 'Preta'];
 
@@ -200,58 +199,28 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#060608] flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
-      {/* Background Animated Floating Bolinhas & Cyber Oriental Matrix */}
-      <CyberOrientalBackground />
-
+    <div className="min-h-screen bg-[#09090b] flex flex-col justify-center items-center px-4 py-12">
       <div className="w-full max-w-md z-10">
         {/* Header Branding */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-20 h-20 mb-3 relative group [perspective:1000px]">
-            {/* Spinning cyber orbit ring */}
-            <div className="absolute -inset-1 rounded-2xl border-2 border-transparent border-t-amber-400 border-b-red-500 animate-spin-orbit pointer-events-none opacity-80" />
-
-            {/* 360-Degree 3D Rotating Emblem */}
-            <div className="kimono-360-card">
-              {/* Front Face: Kimono */}
-              <div className="kimono-360-face kimono-360-front">
-                <span className="text-4xl filter drop-shadow select-none">🥋</span>
-                <span className="absolute bottom-1 right-1 text-[8px] font-black px-1.5 py-0.5 rounded bg-black/90 border border-amber-500/60 text-amber-400 font-mono shadow">
-                  柔術
-                </span>
-              </div>
-
-              {/* Back Face: Cyber Dojo Kanji Seal */}
-              <div className="kimono-360-face kimono-360-back">
-                <div className="flex flex-col items-center justify-center select-none">
-                  <span className="text-2xl font-black text-amber-400 font-mono tracking-widest drop-shadow-[0_0_8px_#f59e0b]">
-                    柔術
-                  </span>
-                  <span className="text-[7px] font-bold text-red-400 tracking-wider uppercase font-mono mt-0.5">
-                    CYBER BJJ
-                  </span>
-                </div>
-              </div>
-            </div>
+          <div className="inline-flex items-center justify-center w-16 h-16 mb-3 rounded-2xl bg-zinc-900 border border-zinc-800">
+            <span className="text-3xl select-none">🥋</span>
           </div>
-          <h1 className="text-3xl font-black uppercase tracking-wider bg-gradient-to-r from-amber-300 via-amber-100 to-amber-400 bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-zinc-100">
             Arte Suave
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-400 mt-0.5 flex items-center justify-center gap-1.5 font-medium">
-            <span>Cyber Dojo</span>
-            <span className="text-zinc-600">•</span>
-            <span className="text-amber-400/90 font-mono">押忍 BJJ PLATFORM</span>
+          <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+            Plataforma de Gestão de Jiu-Jitsu
           </p>
         </div>
 
         {/* Demo Accounts Quick-Access */}
-        <div className="mb-5 p-3.5 rounded-xl bg-zinc-950/90 border border-amber-500/35 shadow-lg cyber-card">
+        <div className="mb-5 p-3.5 rounded-xl bg-zinc-950 border border-zinc-800">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-xs font-bold text-zinc-300 flex items-center gap-1.5 uppercase tracking-wide">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-              <span>Acesso Rápido de Demonstração:</span>
+            <div className="text-xs font-semibold text-zinc-300">
+              Acesso Rápido de Demonstração:
             </div>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono">
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">
               Somente Leitura
             </span>
           </div>
@@ -260,7 +229,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => handleQuickLogin('professor@artesuave.com', 'senha123')}
-              className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition shadow-xs hover:shadow-[0_0_10px_rgba(245,158,11,0.3)] text-center truncate"
+              className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition text-center truncate cursor-pointer"
               title="Acessar como Mestre Phillipe Spakauskas (Faixa Preta 5º Grau - Líder Spakauskas Team)"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -269,10 +238,10 @@ export default function Login() {
             <button
               type="button"
               onClick={() => handleQuickLogin('aluno@artesuave.com', 'senha123')}
-              className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-700/50 text-red-300 text-xs font-bold transition shadow-xs hover:shadow-[0_0_10px_rgba(239,68,68,0.3)] text-center truncate"
+              className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-semibold transition text-center truncate cursor-pointer"
               title="Acessar como Gabriel Rocha (Aluno Oficial Spakauskas Team)"
             >
-              <UserCheck className="w-3.5 h-3.5 text-red-400 shrink-0" />
+              <UserCheck className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
               <span className="truncate">Gabriel Rocha (Aluno)</span>
             </button>
           </div>

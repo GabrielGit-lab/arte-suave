@@ -4,7 +4,6 @@ import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-import CyberOrientalBackground from './components/CyberOrientalBackground';
 
 // Lazy-loaded pages to make initial app load instantaneous
 const Tutorials = lazy(() => import('./pages/Tutorials'));
@@ -25,8 +24,7 @@ function AppContent() {
 
   if (loading && !user) {
     return (
-      <div className="min-h-screen bg-[#060608] text-zinc-100 flex flex-col selection:bg-amber-500 selection:text-black relative overflow-x-hidden">
-        <CyberOrientalBackground />
+      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col selection:bg-amber-500 selection:text-black relative overflow-x-hidden">
         <Navbar onMobileMenuToggle={() => setMobileOpen(!mobileOpen)} onNavigate={setActiveTab} />
         <div className="flex-1 flex max-w-7xl w-full mx-auto">
           <Sidebar
@@ -35,10 +33,10 @@ function AppContent() {
             mobileOpen={mobileOpen}
             setMobileOpen={setMobileOpen}
           />
-          <main className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 flex items-center justify-center py-24">
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 flex items-center justify-center py-24">
             <div className="flex flex-col items-center gap-3">
-              <div className="w-10 h-10 border-2 border-amber-500/20 border-t-amber-500 rounded-full animate-spin shadow-[0_0_15px_#f59e0b]" />
-              <span className="text-xs text-amber-400 font-mono tracking-wider">🥋 柔術 • Sincronizando Dojo...</span>
+              <div className="w-8 h-8 border-2 border-zinc-700 border-t-amber-500 rounded-full animate-spin" />
+              <span className="text-xs text-zinc-400">Carregando...</span>
             </div>
           </main>
         </div>
@@ -51,8 +49,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#060608] text-zinc-100 flex flex-col selection:bg-amber-500 selection:text-black relative overflow-x-hidden">
-      <CyberOrientalBackground />
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col selection:bg-amber-500 selection:text-black relative overflow-x-hidden">
       <Navbar onMobileMenuToggle={() => setMobileOpen(!mobileOpen)} onNavigate={setActiveTab} />
 
       {/* Demo Mode Notice Banner */}
@@ -81,8 +78,8 @@ function AppContent() {
         <main className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 overflow-y-auto">
           <Suspense fallback={
             <div className="flex flex-col items-center justify-center py-24 gap-3">
-              <div className="w-8 h-8 border-2 border-amber-500/20 border-t-amber-500 rounded-full animate-spin shadow-[0_0_10px_#f59e0b]" />
-              <span className="text-xs text-zinc-500 font-mono">Carregando tatame...</span>
+              <div className="w-7 h-7 border-2 border-zinc-800 border-t-amber-500 rounded-full animate-spin" />
+              <span className="text-xs text-zinc-500">Carregando...</span>
             </div>
           }>
             {activeTab === 'dashboard' && <Dashboard onNavigate={setActiveTab} />}
