@@ -59,7 +59,8 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/tournaments', tournamentRoutes);
 app.use('/api/teams', teamRoutes);
 
-// Health check
+// Health check (supports GET and HEAD for UptimeRobot / Render health checks)
+app.head('/api/health', (req, res) => res.status(200).end());
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -126,4 +127,24 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🥋 Arte Suave Server running at http://0.0.0.0:${PORT} (Seguro e Ativo)`);
+
+  // Built-in Keep-Alive for Render (prevents 15-minute idle spin-down)
+  const externalUrl = process.env.RENDER_EXTERNAL_URL || process.env.KEEP_ALIVE_URL;
+  if (externalUrl) {
+    const healthUrl = `${externalUrl.replace(/\/$/, '')}/api/health`;
+    const httpClient = healthUrl.startsWith('https') ? require('https') : require('http');
+    const INTERVAL_MS = 10 * 60 * 1000; // every 10 minutes
+
+    setInterval(() => {
+      const req = httpClient.get(healthUrl, (res) => {
+        res.resume(); // drain response to free socket
+      });
+      req.on('error', (err) => {
+        console.warn('⚠️ [Keep-Alive] Falha no ping:', err.message);
+      });
+      req.setTimeout(10000, () => req.destroy());
+    }, INTERVAL_MS);
+
+    console.log(`⚡ Keep-Alive ativo: ping a cada 10 min em ${healthUrl}`);
+  }
 });

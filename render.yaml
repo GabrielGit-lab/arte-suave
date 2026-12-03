@@ -4,8 +4,9 @@ services:
     runtime: node
     plan: free
     region: ohio
+    healthCheckPath: /api/health
     buildCommand: npm install && npm run build
-    startCommand: node server/server.js
+    startCommand: node --no-warnings server/server.js
     envVars:
       - key: NODE_VERSION
         value: 22.12.0
